@@ -3,7 +3,13 @@ const express = require('express');
 const router = express.Router();
 
 const { validarDados } = require('../middlewares/validar');
-const { alunoSchema } = require('../schemas/escola.schema');
+const verificarToken = require('../middlewares/auth');
+
+const {
+    alunoSchema,
+    alunoAtualizacaoParcialSchema
+} = require('../schemas/escola.schema');
+
 const {
     listarAlunos,
     buscarAlunoPorId,
@@ -12,19 +18,14 @@ const {
     deletarAluno
 } = require('../controllers/aluno.controller');
 
-// LISTAR TODOS OS ALUNOS
-router.get('/', listarAlunos);
-
-// BUSCAR ALUNO POR ID
-router.get('/:id', buscarAlunoPorId);
-
-// CRIAR ALUNO
+// ROTA PÚBLICA: CADASTRAR ALUNO
 router.post('/', validarDados(alunoSchema), criarAluno);
 
-// ATUALIZAR ALUNO
-router.put('/:id', validarDados(alunoSchema), atualizarAluno);
-
-// DELETAR ALUNO
-router.delete('/:id', deletarAluno);
+// ROTAS PRIVADAS: EXIGEM TOKEN
+router.get('/', verificarToken, listarAlunos);
+router.get('/:id', verificarToken, buscarAlunoPorId);
+router.put('/:id', verificarToken, validarDados(alunoSchema), atualizarAluno);
+router.patch('/:id', verificarToken, validarDados(alunoAtualizacaoParcialSchema), atualizarAluno);
+router.delete('/:id', verificarToken, deletarAluno);
 
 module.exports = router;

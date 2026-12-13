@@ -10,15 +10,27 @@ const cursoSchema = z.object({
     cargaHoraria: z.number().int().positive("A carga horária deve ser um número inteiro positivo")
 });
 
+const cursoAtualizacaoParcialSchema = cursoSchema.partial();
+
 const alunoSchema = z.object({
     nome: z.string().min(3, "O nome deve ter pelo menos 3 caracteres"),
     idade: z.number().int().positive("A idade deve ser maior que zero"),
     email: z.string().email("Formato de e-mail inválido"),
+    senha: z.string().min(6, "A senha deve ter pelo menos 6 caracteres"),
     telefone: z.string().optional(),
     cursoId: z.number().int().positive("Informe um ID de curso válido")
+});
+const alunoAtualizacaoParcialSchema = alunoSchema.partial();
+
+const loginSchema = z.object({
+    email: z.string().email(),
+    senha: z.string().min(6)
 });
 
 module.exports = {
     cursoSchema,
-    alunoSchema
+    alunoSchema,
+    alunoAtualizacaoParcialSchema,
+    loginSchema,
+    cursoAtualizacaoParcialSchema
 };
